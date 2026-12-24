@@ -27,6 +27,8 @@ To make a square inside a constrained window, multiply its width Scale by the wi
 
 ## Example
 
+Run once in Studio's edit mode, so the instances are saved in the place.
+
 ```luau
 local function keepShape(target: GuiObject, width: number, height: number)
 	local constraint = Instance.new("UIAspectRatioConstraint")
@@ -61,7 +63,7 @@ closeButton.Position = UDim2.fromScale(1, 0)
 closeButton.Size = UDim2.fromScale(0.1, 0.16)
 closeButton.Parent = window
 
-screenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+screenGui.Parent = game:GetService("StarterGui")
 ```
 
 ## Avoid

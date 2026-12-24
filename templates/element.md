@@ -16,7 +16,7 @@ TODO sizing, spacing, states and input support. One bullet each. Name the featur
 
 ## Example
 
-TODO the shortest Luau example that works.
+TODO the shortest Luau example that works. Code that builds UI is run once in edit mode and parents it to StarterGui.
 
 ## Avoid
 

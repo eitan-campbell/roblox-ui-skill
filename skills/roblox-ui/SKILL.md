@@ -14,12 +14,13 @@ These apply to every UI.
 - **Scaled**: usable and in proportion on phone, tablet, desktop and console screens.
 - **Scale, not Offset**: set every size, position, padding and corner radius with Scale and leave Offset at 0, as in `UDim2.fromScale(0.3, 0.1)` or `UDim.new(0.05, 0)`. Offset is in pixels, so it looks different on every screen.
 - **Shape**: Scale stretches things on other screen shapes, so give each separate piece of UI a `UIAspectRatioConstraint`.
+- **Real instances**: build UI as instances saved in the place, under `StarterGui`, so people can see and edit it in Studio. Never generate it from a script when the game starts. Scripts only add behavior, such as opening a window or cloning a ready-made template for each item in a list.
 
 ## Workflow
 
 1. If the place already has UI, look at it first and follow its naming and style.
 2. Pick the entries below that match the task, usually one to three. Read them together in one step, and leave the rest unopened.
-3. Build the UI. Where an entry and your memory disagree, follow the entry, because Roblox UI features change and memory may be out of date.
+3. Build the UI in Studio's edit mode with the tools you have. If you can't reach Studio, give the user code to run once in the Command Bar, which creates the same saved instances. Where an entry and your memory disagree, follow the entry, because Roblox UI features change and memory may be out of date.
 4. Check the result against the rules above and fix what fails before you call it done.
 
 If nothing below covers part of the task, check the current Roblox documentation and tell the user which part had no entry.

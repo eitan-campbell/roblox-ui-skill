@@ -18,7 +18,7 @@ TODO key properties and the values to set. One bullet each.
 
 ## Example
 
-TODO the shortest Luau example that works.
+TODO the shortest Luau example that works. Code that builds UI is run once in edit mode and parents it to StarterGui.
 
 ## Avoid
 
