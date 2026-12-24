@@ -1,0 +1,76 @@
+---
+summary: Stops UI from stretching. Use for nearly every separate piece: windows, buttons, icons, anything square or round.
+status: draft
+verified:
+---
+
+# UIAspectRatioConstraint
+
+## How to use it
+
+**Where to put it**
+
+- Give every separate piece of UI one, as a child of the object it shapes.
+- **Side buttons in a holder frame:** one in each button, not in the holder.
+- **Window (a large frame that isn't full screen):** one in the window itself. Everything inside sized with Scale then keeps its shape too, so it needs no constraint of its own.
+- **Square or circle:** always needs one, unless it is already inside a constrained object.
+- **Grid:** one inside the `UIGridLayout`, which shapes every cell. Give `CellSize` a Scale above 0 on both axes.
+- **Anything that opens and closes:** make a transparent holder frame at `UDim2.fromScale(1, 1)` and toggle its `Visible`. Center the visible window in it with `AnchorPoint` and `Position` both at 0.5, 0.5. Only the window gets the constraint.
+
+**What to set**
+
+- `AspectRatio`: width ÷ height, using the designed size in pixels. 250 × 100 gives 2.5, and a square or circle is 1 (the default). It is width ÷ height whichever axis is dominant.
+- `AspectType`: keep the default, `FitWithinMaxSize`. The object becomes the largest shape that fits inside its own `Size`, so treat `Size` as the most room it may take. `ScaleWithParentSize` lets it grow up to the parent's size instead.
+- `DominantAxis`: the axis that sets the size, `Width` (the default) or `Height`. Pick the one that should stay in step with the parent.
+
+To make a square inside a constrained window, multiply its width Scale by the window's ratio to get its height Scale. In a 1.6 window, 0.1 wide needs 0.16 tall.
+
+## Example
+
+```luau
+local function keepShape(target: GuiObject, width: number, height: number)
+	local constraint = Instance.new("UIAspectRatioConstraint")
+	constraint.AspectRatio = width / height
+	constraint.Parent = target
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ShopGui"
+
+-- Full-screen and transparent. Toggle Visible to open and close.
+local shop = Instance.new("Frame")
+shop.Name = "Shop"
+shop.Size = UDim2.fromScale(1, 1)
+shop.BackgroundTransparency = 1
+shop.Parent = screenGui
+
+-- The window players see, designed at 800 x 500.
+local window = Instance.new("Frame")
+window.Name = "Window"
+window.AnchorPoint = Vector2.new(0.5, 0.5)
+window.Position = UDim2.fromScale(0.5, 0.5)
+window.Size = UDim2.fromScale(0.6, 0.7)
+keepShape(window, 800, 500)
+window.Parent = shop
+
+-- Square without its own constraint, because the window has one.
+local closeButton = Instance.new("TextButton")
+closeButton.Name = "CloseButton"
+closeButton.AnchorPoint = Vector2.new(1, 0)
+closeButton.Position = UDim2.fromScale(1, 0)
+closeButton.Size = UDim2.fromScale(0.1, 0.16)
+closeButton.Parent = window
+
+screenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+```
+
+## Avoid
+
+- Using height ÷ width when `DominantAxis` is `Height`. The ratio is still width ÷ height.
+- Adding one to a full-screen holder. It would no longer cover the screen.
+- Adding one to every object inside a constrained window. The window's is enough.
+- Expecting a `UIListLayout` to size a constrained object. The constraint overrides the layout.
+
+## Docs
+
+[UIAspectRatioConstraint](https://create.roblox.com/docs/reference/engine/classes/UIAspectRatioConstraint)

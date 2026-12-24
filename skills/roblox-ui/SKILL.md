@@ -13,6 +13,7 @@ These apply to every UI.
 - **Organized**: a clear instance hierarchy with descriptive names, so a person can find and edit any part.
 - **Scaled**: usable and in proportion on phone, tablet, desktop and console screens.
 - **Scale, not Offset**: set every size, position, padding and corner radius with Scale and leave Offset at 0, as in `UDim2.fromScale(0.3, 0.1)` or `UDim.new(0.05, 0)`. Offset is in pixels, so it looks different on every screen.
+- **Shape**: Scale stretches things on other screen shapes, so give each separate piece of UI a `UIAspectRatioConstraint`.
 
 ## Workflow
 
