@@ -12,6 +12,7 @@ These apply to every UI.
 - **Clean**: consistent spacing, sizes and colors, with nothing on screen that has no purpose.
 - **Organized**: a clear instance hierarchy with descriptive names, so a person can find and edit any part.
 - **Scaled**: usable and in proportion on phone, tablet, desktop and console screens.
+- **Scale, not Offset**: set every size, position, padding and corner radius with Scale and leave Offset at 0, as in `UDim2.fromScale(0.3, 0.1)` or `UDim.new(0.05, 0)`. Offset is in pixels, so it looks different on every screen.
 
 ## Workflow
 
