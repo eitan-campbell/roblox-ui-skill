@@ -56,6 +56,7 @@ button.BorderSizePixel = 0
 button.Text = "Play"
 button.TextColor3 = Color3.new(1, 1, 1)
 button.TextScaled = true
+button.RichText = true
 button.Parent = screenGui
 
 local ratio = Instance.new("UIAspectRatioConstraint")
