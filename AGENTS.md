@@ -16,7 +16,7 @@ This repo holds one skill, `skills/roblox-ui/`, that teaches agents to build Rob
 
 1. Look for an existing entry on the topic. Extend it rather than adding a second one.
 2. For a new one, run `python scripts/catalog.py new <feature|element> "<Title>"`.
-3. Fill in every section and keep the headings as they are.
+3. Fill in every section. Keep the headings and their order, and add no others, so every entry reads the same way. End a feature with its `create.roblox.com/docs` link, or the line `No Roblox docs page yet.`
 4. Set `status: ready` and `verified` to the date the example was last run in Roblox Studio. If it hasn't been run, leave `status: draft` and say so.
 5. Run `python scripts/catalog.py update`, then `python scripts/catalog.py check`, and fix every problem.
 
@@ -32,7 +32,7 @@ This repo holds one skill, `skills/roblox-ui/`, that teaches agents to build Rob
 
 ## Accuracy
 
-Use what the maintainer or contributor supplied. If something is missing or looks wrong, ask. Don't fill gaps from memory, because outdated knowledge is the problem this skill exists to solve.
+Use what the maintainer or contributor supplied and the current Roblox documentation. If the two disagree, tell them which you followed and why. If something is missing or looks wrong, ask. Don't fill gaps from memory, because outdated knowledge is the problem this skill exists to solve.
 
 ## Commits
 

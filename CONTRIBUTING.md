@@ -42,7 +42,8 @@ Open the repo in your agent and tell it what to add. It will find its instructio
 | `summary` | What it does and when to use it, in 120 characters or less. Agents choose entries by this line alone. |
 | `status` | `draft` keeps it out of the catalog. `ready` puts it in. |
 | `verified` | Date the example was last run in Roblox Studio, like `2026-01-31` |
-| `source` | Optional link to the Roblox documentation or announcement |
+
+Every entry of a kind has the same sections in the same order. Feature entries end with a link to their page on [create.roblox.com/docs](https://create.roblox.com/docs), or the line `No Roblox docs page yet.`
 
 Keep entries short. Agents already know the basics, so write down what they get wrong: newer features, exact values, common mistakes.
 
