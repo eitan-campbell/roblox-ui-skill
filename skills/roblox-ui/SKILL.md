@@ -36,6 +36,6 @@ No entries yet.
 
 ### `features/<name>.md`
 
-No entries yet.
+- uiaspectratioconstraint: Stops UI from stretching. Use for nearly every separate piece: windows, buttons, icons, anything square or round.
 
 <!-- CATALOG:END -->

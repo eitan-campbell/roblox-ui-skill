@@ -1,7 +1,7 @@
 ---
 summary: Stops UI from stretching. Use for nearly every separate piece: windows, buttons, icons, anything square or round.
-status: draft
-verified:
+status: ready
+verified: 2026-12-24
 ---
 
 # UIAspectRatioConstraint
@@ -14,14 +14,14 @@ verified:
 - **Side buttons in a holder frame:** one in each button, not in the holder.
 - **Window (a large frame that isn't full screen):** one in the window itself. Everything inside sized with Scale then keeps its shape too, so it needs no constraint of its own.
 - **Square or circle:** always needs one, unless it is already inside a constrained object.
-- **Grid:** one inside the `UIGridLayout`, which shapes every cell. Give `CellSize` a Scale above 0 on both axes.
+- **Grid:** one inside the `UIGridLayout`, which shapes every cell. To fit three across, set `CellSize` to `UDim2.fromScale(0.3, 1)`. A 0 on either axis collapses the cells.
 - **Anything that opens and closes:** make a transparent holder frame at `UDim2.fromScale(1, 1)` and toggle its `Visible`. Center the visible window in it with `AnchorPoint` and `Position` both at 0.5, 0.5. Only the window gets the constraint.
 
 **What to set**
 
 - `AspectRatio`: width ÷ height, using the designed size in pixels. 250 × 100 gives 2.5, and a square or circle is 1 (the default). It is width ÷ height whichever axis is dominant.
-- `AspectType`: keep the default, `FitWithinMaxSize`. The object becomes the largest shape that fits inside its own `Size`, so treat `Size` as the most room it may take. `ScaleWithParentSize` lets it grow up to the parent's size instead.
-- `DominantAxis`: the axis that sets the size, `Width` (the default) or `Height`. Pick the one that should stay in step with the parent.
+- `AspectType`: keep the default, `FitWithinMaxSize`. The object becomes the largest shape that fits inside its own `Size`, so treat `Size` as the most room it may take. Use `ScaleWithParentSize` when one axis alone should set the size. The other axis of `Size` is then ignored, and the object can grow up to the parent's size.
+- `DominantAxis`: which axis sets the size, `Width` (the default) or `Height`. It only has an effect with `ScaleWithParentSize`.
 
 To make a square inside a constrained window, multiply its width Scale by the window's ratio to get its height Scale. In a 1.6 window, 0.1 wide needs 0.16 tall.
 
@@ -67,6 +67,7 @@ screenGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGu
 ## Avoid
 
 - Using height ÷ width when `DominantAxis` is `Height`. The ratio is still width ÷ height.
+- Changing `DominantAxis` to fix a size while `AspectType` is `FitWithinMaxSize`. Nothing happens. Change `Size` instead.
 - Adding one to a full-screen holder. It would no longer cover the screen.
 - Adding one to every object inside a constrained window. The window's is enough.
 - Expecting a `UIListLayout` to size a constrained object. The constraint overrides the layout.
