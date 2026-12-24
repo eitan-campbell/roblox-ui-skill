@@ -1,0 +1,9 @@
+{
+  "name": "roblox-ui",
+  "description": "Helps Claude build clean, organized and properly scaled Roblox UI using current Roblox UI features.",
+  "author": { "name": "Eitan Campbell" },
+  "homepage": "https://github.com/eitan-campbell/roblox-ui-skill",
+  "repository": "https://github.com/eitan-campbell/roblox-ui-skill",
+  "license": "MIT",
+  "keywords": ["roblox", "ui", "luau", "gui"]
+}

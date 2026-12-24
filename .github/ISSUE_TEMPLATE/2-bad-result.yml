@@ -1,0 +1,28 @@
+name: Claude built it wrong
+description: The skill was used, but the UI came out badly.
+title: "[Result] "
+labels: [bug]
+body:
+  - type: textarea
+    id: prompt
+    attributes:
+      label: What did you ask for?
+      description: Paste the prompt if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you get, and what's wrong with it?
+      description: Screenshots or code help. For scaling problems, include the device or screen size.
+    validations:
+      required: true
+  - type: checkboxes
+    id: goals
+    attributes:
+      label: Which goals did it miss?
+      options:
+        - label: Clean
+        - label: Organized
+        - label: Scaled
+        - label: Used an outdated feature

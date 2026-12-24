@@ -1,0 +1,12 @@
+{
+  "name": "roblox-ui-skill",
+  "description": "A skill for building clean, organized, scaled Roblox UI.",
+  "owner": { "name": "Eitan Campbell" },
+  "plugins": [
+    {
+      "name": "roblox-ui",
+      "source": "./",
+      "description": "Helps Claude build clean, organized and properly scaled Roblox UI using current Roblox UI features."
+    }
+  ]
+}

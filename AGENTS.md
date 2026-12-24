@@ -1,0 +1,43 @@
+# Guide for agents editing this repo
+
+This repo holds one skill, `skills/roblox-ui/`, that teaches agents to build Roblox UI. This file is about changing the repo. To build UI, read `skills/roblox-ui/SKILL.md` instead.
+
+## Where things go
+
+| Path | Holds |
+| --- | --- |
+| `skills/roblox-ui/SKILL.md` | Rules for every UI, workflow, generated catalog |
+| `skills/roblox-ui/features/` | One file per Roblox UI feature |
+| `skills/roblox-ui/elements/` | One file per kind of UI, such as a button or shop |
+| `templates/` | Starting point for each kind of entry |
+| `scripts/catalog.py` | Creates, checks and lists entries |
+
+## Adding or changing an entry
+
+1. Look for an existing entry on the topic. Extend it rather than adding a second one.
+2. For a new one, run `python scripts/catalog.py new <feature|element> "<Title>"`.
+3. Fill in every section and keep the headings as they are.
+4. Set `status: ready` and `verified` to the date the example was last run in Roblox Studio. If it hasn't been run, leave `status: draft` and say so.
+5. Run `python scripts/catalog.py update`, then `python scripts/catalog.py check`, and fix every problem.
+
+## Keeping usage low
+
+`SKILL.md` stays in an agent's context for the whole chat once the skill is used, so every line there costs something on every UI task. An entry costs something only when it is opened.
+
+- Put a rule in `SKILL.md` only if it applies to every UI. Anything narrower belongs in an entry.
+- The `summary` is all an agent sees when choosing what to open. Say what it does and when to use it, in words a user would use, in 120 characters or less.
+- Write only what an agent would get wrong without the entry: new features, exact property names and values, house style. Skip what it already knows, such as what a Frame is.
+- One topic per entry, with one short working example. Aim for under 4,000 characters.
+- Give each fact one home. Refer to another entry by name rather than repeating it.
+
+## Accuracy
+
+Use what the maintainer or contributor supplied. If something is missing or looks wrong, ask. Don't fill gaps from memory, because outdated knowledge is the problem this skill exists to solve.
+
+## Commits
+
+One topic per commit, with a short imperative subject such as `Add button element`. Commits Claude helped with end with:
+
+```
+Co-Authored-By: Claude <noreply@anthropic.com>
+```

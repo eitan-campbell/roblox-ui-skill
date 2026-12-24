@@ -1,0 +1,22 @@
+name: Wrong or outdated information
+description: An entry says something that isn't true, or no longer is.
+title: "[Fix] "
+labels: [documentation]
+body:
+  - type: input
+    id: entry
+    attributes:
+      label: Which entry?
+      placeholder: elements/button.md
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong, and what should it say?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link that confirms it

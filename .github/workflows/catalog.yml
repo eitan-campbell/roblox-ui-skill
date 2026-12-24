@@ -1,0 +1,28 @@
+name: Catalog
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check entries
+        run: python3 scripts/catalog.py check
+      # Contributors editing on github.com can't run the script, so main updates its own catalog.
+      - name: Update the catalog
+        if: github.event_name == 'push'
+        run: |
+          python3 scripts/catalog.py update
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Update catalog"
+            git push
+          fi
