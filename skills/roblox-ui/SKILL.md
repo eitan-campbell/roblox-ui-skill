@@ -37,6 +37,7 @@ No entries yet.
 
 ### `features/<name>.md`
 
+- scrollingframe: Scrolling lists and grids. Use for shops, inventories, leaderboards, long settings, anything that may not fit.
 - uiaspectratioconstraint: Stops UI from stretching. Use for nearly every separate piece: windows, buttons, icons, anything square or round.
 
 <!-- CATALOG:END -->

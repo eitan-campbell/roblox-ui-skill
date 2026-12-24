@@ -14,7 +14,8 @@ verified: 2026-12-24
 - **Side buttons in a holder frame:** one in each button, not in the holder.
 - **Window (a large frame that isn't full screen):** one in the window itself. Everything inside sized with Scale then keeps its shape too, so it needs no constraint of its own.
 - **Square or circle:** always needs one, unless it is already inside a constrained object.
-- **Grid:** one inside the `UIGridLayout`, which shapes every cell. To fit three across, set `CellSize` to `UDim2.fromScale(0.3, 1)`. A 0 on either axis collapses the cells.
+- **Scrolling list or grid:** one in each slot. See `scrollingframe`.
+- **Grid that doesn't scroll:** one inside the `UIGridLayout`, which shapes every cell. To fit three across, set `CellSize` to `UDim2.fromScale(0.3, 1)`. A 0 on either axis collapses the cells.
 - **Anything that opens and closes:** make a transparent holder frame at `UDim2.fromScale(1, 1)` and toggle its `Visible`. Center the visible window in it with `AnchorPoint` and `Position` both at 0.5, 0.5. Only the window gets the constraint.
 
 **What to set**
