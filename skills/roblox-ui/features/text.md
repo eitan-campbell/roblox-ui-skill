@@ -1,33 +1,46 @@
 ---
 summary: Sizing and styling text. Use for any label, button text, title or text box.
-status: draft
-verified:
+status: ready
+verified: 2026-12-24
 ---
 
 # Text
 
-> Work in progress. The TODO parts still need content.
+> **Needs work.** This covers sizing only. Fonts, alignment, wrapping and choosing a text object are still to be written, so check the Roblox docs for those.
 
 ## How to use it
 
 **Where to put it**
 
-TODO which text object to use when, and how to lay it out.
+- In a box sized with Scale. The box decides how large the text gets.
 
 **What to set**
 
 - `TextScaled`: always on, so text grows and shrinks with its box.
-- `RichText`: turn it on for text that may get larger than size 100. `TextScaled` alone stops there, even in a bigger box.
-- TODO fonts, alignment and wrapping.
+- `RichText`: on for text that may get larger than size 100. `TextScaled` alone stops there, even in a bigger box.
 
 ## Example
 
-TODO
+Run once in Studio's edit mode. `window` is the one from the `uiaspectratioconstraint` example.
+
+```luau
+local window = game:GetService("StarterGui").ShopGui.Shop.Window
+
+local title = Instance.new("TextLabel")
+title.Name = "Title"
+title.AnchorPoint = Vector2.new(0.5, 0)
+title.Position = UDim2.fromScale(0.5, 0.03)
+title.Size = UDim2.fromScale(0.6, 0.15)
+title.BackgroundTransparency = 1
+title.Text = "Shop"
+title.TextScaled = true
+title.RichText = true
+title.Parent = window
+```
 
 ## Avoid
 
 - Setting `TextSize` to size UI text. Use `TextScaled` and size the box.
-- TODO more common mistakes.
 
 ## Docs
 

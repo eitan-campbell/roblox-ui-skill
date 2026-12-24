@@ -90,6 +90,7 @@ screenGui.Parent = game:GetService("StarterGui")
 
 ## Avoid
 
+- Strokes on big grids of items. Each one adds drawing work, and a shared sliced image is far cheaper. See `sliced-images`.
 - Working out a text stroke from the box size. It follows the font size, not the box.
 - Leaving no room for the stroke. Layouts ignore it, so it overlaps neighbors, and scrolling frames cut it off. Leave a gap or use `Inner`.
 - `BorderSizePixel`, `TextStrokeTransparency` and their colors. Set `BorderSizePixel` to 0 and use a `UIStroke`.

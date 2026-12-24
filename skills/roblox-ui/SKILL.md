@@ -39,6 +39,8 @@ No entries yet.
 ### `features/<name>.md`
 
 - scrollingframe: Scrolling lists and grids. Use for shops, inventories, leaderboards, long settings, anything that may not fit.
+- sliced-images: One small image for panels, buttons and borders of any size. Use for custom borders, corner designs, big grids.
+- text: Sizing and styling text. Use for any label, button text, title or text box.
 - uiaspectratioconstraint: Stops UI from stretching. Use for nearly every separate piece: windows, buttons, icons, anything square or round.
 - uistroke: Outlines for borders and text that scale with the UI. Use for any border, outline, layered outline or ring.
 
