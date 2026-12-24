@@ -12,7 +12,7 @@ These apply to every UI.
 - **Clean**: consistent spacing, sizes and colors, with nothing on screen that has no purpose.
 - **Organized**: a clear instance hierarchy with descriptive names, so a person can find and edit any part.
 - **Scaled**: usable and in proportion on phone, tablet, desktop and console screens.
-- **Scale, not Offset**: set every size, position, padding and corner radius with Scale and leave Offset at 0, as in `UDim2.fromScale(0.3, 0.1)` or `UDim.new(0.05, 0)`. Offset is in pixels, so it looks different on every screen.
+- **Scale, not Offset**: set every size, position, padding and corner radius with Scale and leave Offset at 0, as in `UDim2.fromScale(0.3, 0.1)` or `UDim.new(0.05, 0)`. Set every `UIStroke` to `ScaledSize` too. Pixels look different on every screen.
 - **Shape**: Scale stretches things on other screen shapes, so give each separate piece of UI a `UIAspectRatioConstraint`.
 - **Real instances**: build UI as instances saved in the place, under `StarterGui`, so people can see and edit it in Studio. Never generate it from a script when the game starts. Scripts only add behavior, such as opening a window or cloning a ready-made template for each item in a list.
 
@@ -39,5 +39,6 @@ No entries yet.
 
 - scrollingframe: Scrolling lists and grids. Use for shops, inventories, leaderboards, long settings, anything that may not fit.
 - uiaspectratioconstraint: Stops UI from stretching. Use for nearly every separate piece: windows, buttons, icons, anything square or round.
+- uistroke: Outlines for borders and text that scale with the UI. Use for any border, outline, layered outline or ring.
 
 <!-- CATALOG:END -->
