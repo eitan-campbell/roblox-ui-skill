@@ -1,0 +1,34 @@
+<ScreenGui Name="ShopGui">
+  <Vars ink="#2b1a4a" panel="#6a3fd0" light="#fff4d6" accent="#ffb52e" go="#4fd65a" font="FredokaOne"/>
+  <Style Name="Label" Font="$font" TextColor3="#ffffff" TextStroke="0.06 $ink"/>
+  <Style Name="Card" Corner="0.12" BackgroundColor3="$light" Stroke="0.03 $ink"/>
+
+  <Frame Name="Shop" Size="1 1">
+    <Frame Name="Window" AnchorPoint="0.5 0.5" Position="0.5 0.52" Size="0.62 0.78" Ratio="1.5"
+           BackgroundColor3="#ffffff" Gradient="#8a5cf0 #5a2fc0 90" Corner="0.06" Stroke="0.012 #ffffff, 0.024 $ink">
+      <Frame Name="Header" AnchorPoint="0.5 0.5" Position="0.5 0.01" Size="0.5 0.15" BackgroundColor3="$accent" Corner="0.35" Stroke="0.08 $ink">
+        <TextLabel Name="Title" Style="Label" AnchorPoint="0.5 0.5" Position="0.5 0.5" Size="0.9 0.86" Text="PET SHOP"/>
+      </Frame>
+      <TextButton Name="CloseButton" Style="Label" AnchorPoint="0.5 0.5" Position="0.975 0.04" Size="0.085 0.1275" Ratio="1"
+                  BackgroundColor3="#ff4d5e" Corner="0.3" Stroke="0.08 $ink" Text="X" Padding="0.15 0.12"/>
+      <Frame Name="Tabs" Position="0.04 0.12" Size="0.92 0.11">
+        <UIListLayout FillDirection="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="0.02"/>
+        <TextButton Name="Tab" Repeat="3" Style="Label" Size="0.2 0.86" BackgroundColor3="$accent|#8f6bf0|#8f6bf0" Corner="0.35" Stroke="0.06 $ink" Text="Pets|Eggs|Boosts" Padding="0.1 0.14"/>
+      </Frame>
+      <Frame Name="ListBack" AnchorPoint="0.5 1" Position="0.5 0.96" Size="0.93 0.7" BackgroundColor3="$ink" BackgroundTransparency="0.45" Corner="0.06">
+        <ScrollingFrame Name="ItemList" Size="1 1" ScrollBarImageColor3="$accent" Padding="0.02 0">
+          <UIListLayout FillDirection="Horizontal" Wraps="true"/>
+          <Frame Name="TopEdge" Size="1 0.03"/>
+          <TextButton Name="Slot" Repeat="8" Size="0.249 1" Ratio="0.8">
+            <Frame Name="Card" Style="Card" AnchorPoint="0.5 0.5" Position="0.5 0.5" Size="0.88 0.9">
+              <ImageLabel Name="Icon" AnchorPoint="0.5 0" Position="0.5 0.06" Size="0.7 0.5" Preview="🐶|🐱|🐸|🐼|🦊|🐧|🐲|🦄"/>
+              <TextLabel Name="PetName" AnchorPoint="0.5 0" Position="0.5 0.57" Size="0.9 0.14" Font="$font" TextColor3="$ink" Text="Puppy|Kitten|Froggy|Panda|Fox|Penguin|Dragon|Unicorn"/>
+              <TextLabel Name="Price" Style="Label" AnchorPoint="0.5 1" Position="0.5 0.95" Size="0.8 0.2" BackgroundColor3="$go" Corner="0.35" Stroke="0.1 $ink" Text="50|75|120|200|250|300|900|999" Padding="0.1 0.12"/>
+            </Frame>
+          </TextButton>
+          <Frame Name="BottomEdge" Size="1 0.03"/>
+        </ScrollingFrame>
+      </Frame>
+    </Frame>
+  </Frame>
+</ScreenGui>

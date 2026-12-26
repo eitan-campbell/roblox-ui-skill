@@ -20,9 +20,10 @@ These apply to every UI.
 ## Workflow
 
 1. If the place already has UI, look at it first and follow its naming and style.
-2. Pick the entries below that match the task, usually one to three. Read them together in one step, and leave the rest unopened.
-3. Build the UI in Studio's edit mode with the tools you have. If you can't reach Studio, give the user code to run once in the Command Bar, which creates the same saved instances. Where an entry and your memory disagree, follow the entry, because Roblox UI features change and memory may be out of date.
-4. Check the result against the rules above and fix what fails before you call it done.
+2. For a new screen or a redesign, read `planning.md` in this folder and follow it: find references, show the user an HTML preview, and wait for their approval before building. Skip it for small changes, or when the user says to just build.
+3. Pick the entries below that match the task, usually one to three. Read them together in one step, and leave the rest unopened.
+4. Build the UI in Studio's edit mode with the tools you have. If you can't reach Studio, give the user code to run once in the Command Bar, which creates the same saved instances. Where an entry and your memory disagree, follow the entry, because Roblox UI features change and memory may be out of date.
+5. Check the result against the rules above and fix what fails before you call it done.
 
 If nothing below covers part of the task, check the current Roblox documentation and tell the user which part had no entry.
 
@@ -43,5 +44,9 @@ No entries yet.
 - text: Sizing and styling text. Use for any label, button text, title or text box.
 - uiaspectratioconstraint: Stops UI from stretching. Use for nearly every separate piece: windows, buttons, icons, anything square or round.
 - uistroke: Outlines for borders and text that scale with the UI. Use for any border, outline, layered outline or ring.
+
+### `styles/<name>.md`
+
+No entries yet.
 
 <!-- CATALOG:END -->
