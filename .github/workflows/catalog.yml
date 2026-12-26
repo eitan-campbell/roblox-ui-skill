@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check entries
         run: python3 scripts/catalog.py check
+      - name: Check the mockup tool
+        run: |
+          python3 skills/roblox-ui/scripts/mockup.py preview tests/shop.xml
+          python3 skills/roblox-ui/scripts/mockup.py luau tests/shop.xml
+          rm tests/shop.html tests/shop.luau
       # Contributors editing on github.com can't run the script, so main updates its own catalog.
       - name: Update the catalog
         if: github.event_name == 'push'

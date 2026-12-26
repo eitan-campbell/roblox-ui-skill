@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI preview</title>
+<!-- Draws a plan the way Roblox lays it out. mockup.py fills in the plan. Sizes follow what was measured in Studio. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #15171c; color: #d8dce6; font: 14px system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  #bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+  #bar button { background: #262a33; color: inherit; border: 1px solid #3a404d; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  #bar button[aria-pressed=true] { background: #dfe4ee; color: #15171c; }
+  #bar button:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 2px; }
+  #picked { margin-left: auto; font-family: ui-monospace, monospace; }
+  #room { flex: 1; position: relative; min-height: 0; }
+  #stage { position: absolute; overflow: hidden; transform-origin: 0 0; background: linear-gradient(#7fa6c9, #a9bfae 55%, #5f7d5a 56%, #48634a); }
+  #stage div { position: absolute; }
+  .view { inset: 0; }
+  .text { display: flex; line-height: normal; overflow: hidden; }
+  .text > span { white-space: pre-wrap; overflow-wrap: normal; }
+  .button { cursor: pointer; }
+  .button:hover { filter: brightness(1.08); }
+  .missing { inset: 0; border: 2px dashed #ffffff88; background: #00000033; }
+  .names .object:hover { outline: 2px solid #ff3df2; }
+  .core { background: #0008; border-radius: 999px; pointer-events: none; z-index: 99999; }
+  .bare #bar { display: none; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="room"><div id="stage"></div></div>
+<script>
+const plan = /*PLAN*/null;
+
+const DEVICES = { Desktop: [1920, 1080], Laptop: [1366, 768], Tablet: [1024, 768], Phone: [844, 390], Portrait: [390, 844], Ultrawide: [3440, 1440] };
+const TOPBAR = 58; // Roblox keeps this much free at the top unless IgnoreGuiInset is on.
+const FONTS = {
+  Gotham: "Montserrat", GothamMedium: "Montserrat:500", GothamBold: "Montserrat:700", GothamBlack: "Montserrat:900",
+  BuilderSans: "Figtree", BuilderSansMedium: "Figtree:500", BuilderSansBold: "Figtree:700", BuilderSansExtraBold: "Figtree:800",
+  SourceSans: "Source Sans 3", SourceSansLight: "Source Sans 3:300", SourceSansSemibold: "Source Sans 3:600", SourceSansBold: "Source Sans 3:700",
+  FredokaOne: "Fredoka:700", LuckiestGuy: "Luckiest Guy", Bangers: "Bangers", Creepster: "Creepster", DenkOne: "Denk One", Fondamento: "Fondamento",
+  GrenzeGotisch: "Grenze Gotisch", IndieFlower: "Indie Flower", JosefinSans: "Josefin Sans", Jura: "Jura", Kalam: "Kalam", Merriweather: "Merriweather",
+  Michroma: "Michroma", Nunito: "Nunito", Oswald: "Oswald", PatrickHand: "Patrick Hand", PermanentMarker: "Permanent Marker", Roboto: "Roboto",
+  RobotoCondensed: "Roboto Condensed", RobotoMono: "Roboto Mono", Sarpanch: "Sarpanch", SpecialElite: "Special Elite", TitilliumWeb: "Titillium Web",
+  Ubuntu: "Ubuntu", AmaticSC: "Amatic SC", Arcade: "Press Start 2P", Cartoon: "Comic Neue", Arimo: "Arimo", ArimoBold: "Arimo:700", Garamond: "EB Garamond",
+};
+const stage = document.getElementById("stage"), bar = document.getElementById("bar"), room = document.getElementById("room");
+const bare = location.hash.startsWith("#bare");
+let device = bare && location.hash.endsWith("phone") ? "Phone" : "Desktop", core = !bare, names = false;
+
+const pictures = {}; // loaded before the first drawing
+
+const find = (node, kind) => node.children.find(child => child.class === kind);
+const all = (node, kind) => node.children.filter(child => child.class === kind);
+const isObject = node => "Size" in node.props;
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const shade = (hex, transparency = 0) => `rgba(${rgb(hex)},${1 - transparency})`;
+const multiply = (a, b) => { const y = rgb(b); return `rgb(${rgb(a).map((v, i) => Math.round(v * y[i] / 255))})`; };
+const div = (parent, className = "") => { const el = document.createElement("div"); el.className = className; parent.append(el); return el; };
+const place = (el, x, y, w, h) => Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+
+function sizeOf(node, area) {
+  let w = node.props.Size[0] * area.w, h = node.props.Size[1] * area.h;
+  const rule = find(node, "UIAspectRatioConstraint");
+  if (rule) {
+    const r = rule.props.AspectRatio;
+    if (rule.props.AspectType === "ScaleWithParentSize") {
+      if (rule.props.DominantAxis === "Height") w = h * r; else h = w / r;
+      const fit = Math.min(1, area.w / w, area.h / h); w *= fit; h *= fit;
+    } else if (w / h > r) w = h * r; else h = w / r;
+  }
+  const zoom = find(node, "UIScale")?.props.Scale ?? 1;
+  return { w: w * zoom, h: h * zoom };
+}
+
+// Where each child goes. Also returns how far the content reaches, for scrolling.
+function arrange(node, area) {
+  const kids = node.children.filter(isObject).filter(kid => kid.props.Visible !== false).map(kid => ({ kid, ...sizeOf(kid, area) }));
+  const list = find(node, "UIListLayout");
+  if (!list) {
+    for (const k of kids) {
+      const p = k.kid.props, at = p.Position ?? [0, 0], anchor = p.AnchorPoint ?? [0, 0];
+      k.x = at[0] * area.w - anchor[0] * k.w; k.y = at[1] * area.h - anchor[1] * k.h;
+    }
+  } else {
+    const p = list.props, across = p.FillDirection === "Horizontal", gap = p.Padding ?? 0;
+    const M = across ? "w" : "h", C = across ? "h" : "w", m = across ? "x" : "y", c = across ? "y" : "x";
+    const shift = { Center: .5, Right: 1, Bottom: 1 };
+    const mainShift = shift[across ? p.HorizontalAlignment : p.VerticalAlignment] ?? 0;
+    const crossShift = shift[across ? p.VerticalAlignment : p.HorizontalAlignment] ?? 0;
+    kids.sort((a, b) => (a.kid.props.LayoutOrder ?? 0) - (b.kid.props.LayoutOrder ?? 0));
+    const lines = []; let line = null;
+    for (const k of kids) {
+      if (!line || (p.Wraps && line.size + gap * area[M] + k[M] > area[M] + .01)) lines.push(line = { items: [], size: -gap * area[M], depth: 0 });
+      line.items.push(k); line.size += gap * area[M] + k[M]; line.depth = Math.max(line.depth, k[C]);
+    }
+    const total = lines.reduce((sum, l) => sum + l.depth, 0) + gap * area[C] * Math.max(0, lines.length - 1);
+    let cross = Math.max(0, area[C] - total) * crossShift;
+    if (!node.class.startsWith("Scrolling")) cross = (area[C] - total) * crossShift;
+    for (const l of lines) {
+      let main = (area[M] - l.size) * mainShift;
+      for (const k of l.items) { k[m] = main; k[c] = cross + (l.depth - k[C]) * crossShift; main += k[M] + gap * area[M]; }
+      cross += l.depth + gap * area[C];
+    }
+  }
+  return { kids, reach: { w: Math.max(0, ...kids.map(k => k.x + k.w)), h: Math.max(0, ...kids.map(k => k.y + k.h)) } };
+}
+
+function drawStroke(el, stroke, w, h, radius) {
+  const p = stroke.props, short = Math.min(w, h), t = p.Thickness * short;
+  const start = (p.BorderOffset ?? 0) * short - ({ Inner: t, Center: t / 2 }[p.BorderStrokePosition] ?? 0);
+  const out = start + t, ring = div(el), overlap = p.BorderOffset ? 0 : 1; // hides the hairline gap browsers leave
+  Object.assign(ring.style, { inset: -out + "px", border: `${t + overlap}px solid ${shade(p.Color ?? "#000000", p.Transparency)}`, pointerEvents: "none",
+    borderRadius: (p.LineJoinMode === "Miter" ? 0 : Math.max(0, radius + out)) + "px" });
+}
+
+function drawText(el, node, area, offset) {
+  const p = node.props, box = div(el, "text"), span = document.createElement("span");
+  place(box, offset.x, offset.y, area.w, area.h);
+  const empty = !p.Text && p.PlaceholderText;
+  span.innerHTML = (empty ? p.PlaceholderText : p.Text).replace(/<(?!\/?(b|i|u|s|br)\b)/g, "&lt;");
+  const [family, weight] = (FONTS[p.Font] ?? "Arimo").split(":");
+  Object.assign(box.style, { fontFamily: `"${family}", "Arial Rounded MT Bold", system-ui, sans-serif`, fontWeight: weight ?? 400,
+    color: shade((empty ? p.PlaceholderColor3 : p.TextColor3) ?? "#000000", p.TextTransparency),
+    justifyContent: { Left: "flex-start", Right: "flex-end" }[p.TextXAlignment] ?? "center", textAlign: (p.TextXAlignment ?? "Center").toLowerCase(),
+    alignItems: { Top: "flex-start", Bottom: "flex-end" }[p.TextYAlignment] ?? "center" });
+  box.append(span);
+  // The largest size that fits. Roblox counts text size as the full line height and stops at 100 without RichText.
+  let low = 1, high = 1200;
+  span.style.maxWidth = area.w + "px";
+  const lineHeight = () => { const probe = document.createElement("span"); probe.textContent = "X"; probe.style.cssText = "position:absolute;visibility:hidden"; box.append(probe); const v = probe.offsetHeight; probe.remove(); return v; };
+  for (let i = 0; i < 14; i++) {
+    const size = (low + high) / 2; box.style.fontSize = size + "px";
+    const fits = span.scrollWidth <= area.w + .5 && span.offsetWidth <= area.w + .5 && span.offsetHeight <= area.h + .5 && (p.RichText || lineHeight() <= 100);
+    if (fits) low = size; else high = size;
+  }
+  box.style.fontSize = low + "px"; box.style.overflow = "visible";
+  const outline = all(node, "UIStroke").find(s => s.props.ApplyStrokeMode !== "Border");
+  if (outline) Object.assign(span.style, { webkitTextStroke: `${2 * outline.props.Thickness * lineHeight()}px ${outline.props.Color}`, paintOrder: "stroke fill", strokeLinejoin: "round" });
+  const fade = find(node, "UIGradient");
+  if (fade && p.BackgroundTransparency === 1 && !outline) Object.assign(span.style, { backgroundImage: gradient(fade, p.TextColor3 ?? "#000000"), webkitBackgroundClip: "text", color: "transparent" });
+}
+
+const gradient = (fade, base) => `linear-gradient(${(fade.props.Rotation ?? 0) + 90}deg, ${(fade.props.Color.length > 1 ? fade.props.Color : [...fade.props.Color, ...fade.props.Color]).map(c => multiply(base, c)).join(", ")})`;
+
+function drawImage(el, node, w, h, view) {
+  const p = node.props, preview = node.preview;
+  if (preview?.startsWith("data:")) {
+    const picture = pictures[preview];
+    if (picture.naturalWidth) {
+      const canvas = document.createElement("canvas"), pen = canvas.getContext("2d");
+      const iw = canvas.width = picture.naturalWidth || 256, ih = canvas.height = picture.naturalHeight || 256;
+      pen.drawImage(picture, 0, 0, iw, ih);
+      if (p.ImageColor3) { pen.globalCompositeOperation = "multiply"; pen.fillStyle = p.ImageColor3; pen.fillRect(0, 0, iw, ih); pen.globalCompositeOperation = "destination-in"; pen.drawImage(picture, 0, 0, iw, ih); }
+      const url = `url(${canvas.toDataURL()})`, art = div(el); el.prepend(art); art.style.inset = 0; art.style.opacity = 1 - (p.ImageTransparency ?? 0);
+      if (p.ScaleType === "Slice" && p.SliceCenter) {
+        const [l, t, r, b] = p.SliceCenter, cut = [t, iw - r, ih - b, l], zoom = (p.SliceScale ?? 1) * Math.min(view[0] / 1920, view[1] / 1080);
+        Object.assign(art.style, { borderStyle: "solid", borderWidth: cut.map(v => v * zoom + "px").join(" "), borderImage: `${url} ${cut.join(" ")} fill stretch` });
+      } else art.style.background = `${url} center / ${p.ScaleType === "Fit" ? "contain" : p.ScaleType === "Crop" ? "cover" : "100% 100%"} no-repeat`;
+    }
+  } else if (preview) {
+    const box = div(el, "text"); place(box, 0, 0, w, h);
+    Object.assign(box.style, { justifyContent: "center", alignItems: "center", fontSize: Math.min(w, h) * .78 + "px", lineHeight: 1, whiteSpace: "nowrap", overflow: "visible" }); box.textContent = preview;
+  } else if (!p.Image) div(el, "missing");
+}
+
+function draw(node, parent, k, view, path) {
+  const p = node.props, { w, h } = k, el = div(parent, "object" + (node.class.endsWith("Button") ? " button" : ""));
+  place(el, k.x, k.y, w, h); el.dataset.path = path;
+  const corner = find(node, "UICorner"), radius = corner ? Math.min(corner.props.CornerRadius, .5) * Math.min(w, h) : 0;
+  Object.assign(el.style, { borderRadius: radius + "px", zIndex: p.ZIndex ?? 1, isolation: "isolate" });
+  if (p.Rotation) el.style.transform = `rotate(${p.Rotation}deg)`;
+  const clear = p.BackgroundTransparency ?? 0, base = p.BackgroundColor3 ?? "#a3a2a5", fade = find(node, "UIGradient");
+  if (clear < 1) {
+    const back = div(el); Object.assign(back.style, { inset: 0, borderRadius: "inherit", opacity: 1 - clear, background: fade ? gradient(fade, base) : base });
+  }
+  all(node, "UIStroke").filter(s => !("Text" in p) || s.props.ApplyStrokeMode === "Border")
+    .sort((a, b) => (a.props.ZIndex ?? 1) - (b.props.ZIndex ?? 1)).forEach(s => drawStroke(el, s, w, h, radius));
+  const pad = find(node, "UIPadding")?.props ?? {}, left = (pad.PaddingLeft ?? 0) * w, top = (pad.PaddingTop ?? 0) * h;
+  const area = { w: w - left - (pad.PaddingRight ?? 0) * w, h: h - top - (pad.PaddingBottom ?? 0) * h };
+  if (/^Image/.test(node.class)) drawImage(el, node, w, h, view);
+  if ("Text" in p) drawText(el, node, area, { x: left, y: top });
+  const inner = div(el, "view"), { kids, reach } = arrange(node, area);
+  if (node.class === "ScrollingFrame") {
+    const down = p.ScrollingDirection !== "X";
+    Object.assign(inner.style, { overflowX: down ? "hidden" : "auto", overflowY: down ? "auto" : "hidden", scrollbarWidth: "thin", scrollbarColor: `${p.ScrollBarImageColor3 ?? "#000000"} transparent` });
+    if ((down ? reach.h : reach.w) > (down ? h : w) + 1) place(div(inner), 0, 0, down ? 1 : reach.w, down ? reach.h : 1);
+  } else if (p.ClipsDescendants) Object.assign(inner.style, { overflow: "hidden", borderRadius: "inherit" });
+  if (!kids.length) inner.style.pointerEvents = "none";
+  for (const kid of kids) draw(kid.kid, inner, { ...kid, x: kid.x + left, y: kid.y + top }, view, `${path}.${kid.kid.props.Name}`);
+}
+
+function render() {
+  const view = DEVICES[device], [W, H] = view, zoom = Math.min(room.clientWidth / W, room.clientHeight / H, bare ? 1 : 9);
+  Object.assign(stage.style, { width: W + "px", height: H + "px", transform: `scale(${zoom})`, left: (room.clientWidth - W * zoom) / 2 + "px", top: (room.clientHeight - H * zoom) / 2 + "px" });
+  if (plan.backdrop) stage.style.background = plan.backdrop;
+  stage.className = names ? "names" : ""; stage.replaceChildren();
+  const inset = plan.props.IgnoreGuiInset ? 0 : TOPBAR, top = div(stage); place(top, 0, inset, W, H - inset);
+  const area = { w: W, h: H - inset };
+  for (const k of arrange(plan, area).kids) draw(k.kid, top, k, view, `${plan.props.Name}.${k.kid.props.Name}`);
+  if (core) {
+    const spots = [[14, 7, 44, 44], [68, 7, 96, 44]];
+    if (device === "Phone" || device === "Portrait") spots.push([40, H - 150, 110, 110], [W - 110, H - 110, 72, 72]);
+    for (const spot of spots) place(div(stage, "core"), ...spot);
+  }
+}
+
+function button(label, pressed, action) {
+  const el = document.createElement("button"); el.textContent = label; el.setAttribute("aria-pressed", pressed); el.onclick = () => { action(); toolbar(); render(); }; bar.append(el);
+}
+function toolbar() {
+  bar.replaceChildren();
+  for (const name in DEVICES) button(name, name === device, () => device = name);
+  button("Roblox buttons", core, () => core = !core);
+  button("Show names", names, () => names = !names);
+  const picked = document.createElement("span"); picked.id = "picked"; bar.append(picked);
+}
+stage.addEventListener("mouseover", event => { const el = event.target.closest(".object"); if (names && el) document.getElementById("picked").textContent = el.dataset.path; });
+
+const used = new Set(); (function collect(node) { if (FONTS[node.props.Font]) used.add(FONTS[node.props.Font]); node.children.forEach(collect); })(plan);
+const families = {}; for (const font of used) { const [name, weight = "400"] = font.split(":"); (families[name] ??= new Set()).add(weight); }
+if (used.size) {
+  const link = document.createElement("link"); link.rel = "stylesheet";
+  link.href = "https://fonts.googleapis.com/css2?" + Object.entries(families).map(([name, weights]) => `family=${name.replace(/ /g, "+")}:wght@${[...weights].sort().join(";")}`).join("&") + "&display=swap";
+  link.onload = () => Promise.all([...used].map(font => { const [name, weight = "400"] = font.split(":"); return document.fonts.load(`${weight} 20px "${name}"`); })).then(render); document.head.append(link);
+}
+document.title = `${plan.props.Name} preview`; if (bare) document.body.className = "bare";
+(function collect(node) { if (node.preview?.startsWith("data:")) (pictures[node.preview] ??= new Image()).src = node.preview; node.children.forEach(collect); })(plan);
+toolbar(); Promise.allSettled(Object.values(pictures).map(picture => picture.decode())).then(() => { render(); addEventListener("resize", render); });
+</script>
+</body>
+</html>
