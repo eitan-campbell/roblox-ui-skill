@@ -59,12 +59,15 @@ CLASSES = {
                  "BorderOffset": "scale1", "ApplyStrokeMode": "Enum:ApplyStrokeMode",
                  "BorderStrokePosition": "Enum:BorderStrokePosition", "LineJoinMode": "Enum:LineJoinMode",
                  "StrokeSizingMode": "Enum:StrokeSizingMode"},
+    "UIShadow": {"Mode": "Enum:ApplyShadowMode", "Inset": "bool", "Color": "color", "Transparency": "number",
+                 "BlurRadius": "scale1", "Offset": "scale2", "Spread": "scale2", "ShowBehindParent": "bool", "ZIndex": "int"},
     "UIGradient": {"Color": "colors", "Rotation": "number"},
     "UIAspectRatioConstraint": {"AspectRatio": "number", "AspectType": "Enum:AspectType", "DominantAxis": "Enum:DominantAxis"},
     "UIScale": {"Name": "string", "Scale": "number"},
 }
 # The items Roblox accepts, so a misspelled one is caught before Studio.
 ENUMS = {
+    "ApplyShadowMode": "Shape Text",
     "ApplyStrokeMode": "Border Contextual",
     "AspectType": "FitWithinMaxSize ScaleWithParentSize",
     "AutomaticSize": "None X XY Y",

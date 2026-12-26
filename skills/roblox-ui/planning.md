@@ -63,6 +63,7 @@ XML with real Roblox class and property names. Numbers are Scale. Colors are `#r
 
 - `<Vars>` holds colors, fonts and numbers to use as `$name`, so one edit changes the whole screen. `<Style>` holds shared properties.
 - Shorthands on any object: `Ratio`, `Corner`, `Padding="sides top"` or `"left top right bottom"`, `Gradient="#top #bottom 90"`, `Stroke="thickness color offset"` (separate layers with commas, front one first) and `TextStroke="thickness color"`.
+- Modifiers without a shorthand, such as `UIListLayout` and `UIShadow`, go in as child elements.
 - `Repeat="8"` makes numbered copies. Values split by `|` go to the copies in turn.
 - `Preview` stands in for an image: an emoji, or the path of a local picture. `Backdrop` on the `ScreenGui` sets the color behind the UI.
 - The skill's rules are filled in for you: `TextScaled`, `RichText`, `ScaledSize` strokes, automatic canvas size. An object without `BackgroundColor3` is transparent.

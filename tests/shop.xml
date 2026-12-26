@@ -6,6 +6,7 @@
   <Frame Name="Shop" Size="1 1">
     <Frame Name="Window" AnchorPoint="0.5 0.5" Position="0.5 0.52" Size="0.62 0.78" Ratio="1.5"
            BackgroundColor3="#ffffff" Gradient="#8a5cf0 #5a2fc0 90" Corner="0.06" Stroke="0.012 #ffffff, 0.024 $ink">
+      <UIShadow Color="$ink" Transparency="0.4" BlurRadius="0.08" Offset="0 0.03" Spread="0.032 0.048"/>
       <Frame Name="Header" AnchorPoint="0.5 0.5" Position="0.5 0.01" Size="0.5 0.15" BackgroundColor3="$accent" Corner="0.35" Stroke="0.08 $ink">
         <TextLabel Name="Title" Style="Label" AnchorPoint="0.5 0.5" Position="0.5 0.5" Size="0.9 0.86" Text="PET SHOP"/>
       </Frame>

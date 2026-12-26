@@ -115,6 +115,25 @@ function drawStroke(el, stroke, w, h, radius) {
     borderRadius: (p.LineJoinMode === "Miter" ? 0 : Math.max(0, radius + out)) + "px" });
 }
 
+// Blur is a Gaussian with a sigma of half the radius, and Spread is shared by both sides, as measured in Studio.
+function drawShadow(el, shadow, w, h, radius) {
+  const p = shadow.props, blur = (p.BlurRadius ?? 0) * Math.min(w, h) / 2, [ox, oy] = p.Offset ?? [0, 0], [sx, sy] = p.Spread ?? [0, 0];
+  const x = ox * w, y = oy * h, gx = sx * w / 2, gy = sy * h / 2, base = p.Color ?? "#000000", fade = find(shadow, "UIGradient");
+  const paint = fade ? gradient(fade, base) : base, round = side => radius && Math.max(0, radius + side * Math.min(gx, gy));
+  const box = (l, t, bw, bh, r) => { r = Math.min(r, bw / 2, bh / 2); return `M${l + r} ${t}h${bw - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${bh - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - bw}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - bh}a${r} ${r} 0 0 1 ${r} ${-r}z`; };
+  const far = 3 * blur + Math.abs(x) + Math.abs(y) + Math.abs(gx) + Math.abs(gy) + 9, layer = div(el);
+  Object.assign(layer.style, { inset: 0, pointerEvents: "none", opacity: 1 - (p.Transparency ?? 0) });
+  if (p.Inset) {
+    const hole = box(-far, -far, w + 2 * far, h + 2 * far, 0) + box(x + gx, y + gy, Math.max(0, w - 2 * gx), Math.max(0, h - 2 * gy), round(-1));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><filter id="f" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="${blur}"/></filter><path filter="url(#f)" fill-rule="evenodd" d="${hole}"/></svg>`;
+    Object.assign(layer.style, { background: paint, borderRadius: "inherit", webkitMask: `url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0 / 100% 100%` });
+    return;
+  }
+  if (p.ShowBehindParent === false) layer.style.clipPath = `path(evenodd, "${box(-far, -far, w + 2 * far, h + 2 * far, 0)}${box(0, 0, w, h, radius)}")`;
+  const cast = div(layer); place(cast, x - gx, y - gy, w + 2 * gx, h + 2 * gy);
+  Object.assign(cast.style, { background: paint, borderRadius: round(1) + "px", filter: blur ? `blur(${blur}px)` : "none" });
+}
+
 function drawText(el, node, area, offset) {
   const p = node.props, box = div(el, "text"), span = document.createElement("span");
   place(box, offset.x, offset.y, area.w, area.h);
@@ -138,6 +157,8 @@ function drawText(el, node, area, offset) {
   box.style.fontSize = low + "px"; box.style.overflow = "visible";
   const outline = all(node, "UIStroke").find(s => s.props.ApplyStrokeMode !== "Border");
   if (outline) Object.assign(span.style, { webkitTextStroke: `${2 * outline.props.Thickness * lineHeight()}px ${outline.props.Color}`, paintOrder: "stroke fill", strokeLinejoin: "round" });
+  const casts = all(node, "UIShadow").filter(s => s.props.Mode === "Text").sort((a, b) => (b.props.ZIndex ?? -1) - (a.props.ZIndex ?? -1));
+  span.style.textShadow = casts.map(({ props: s }) => `${(s.Offset?.[0] ?? 0) * offset.w}px ${(s.Offset?.[1] ?? 0) * offset.h}px ${(s.BlurRadius ?? 0) * Math.min(offset.w, offset.h)}px ${shade(s.Color ?? "#000000", s.Transparency)}`).join(", ");
   const fade = find(node, "UIGradient");
   if (fade && p.BackgroundTransparency === 1 && !outline) Object.assign(span.style, { backgroundImage: gradient(fade, p.TextColor3 ?? "#000000"), webkitBackgroundClip: "text", color: "transparent" });
 }
@@ -171,16 +192,19 @@ function draw(node, parent, k, view, path) {
   const corner = find(node, "UICorner"), radius = corner ? Math.min(corner.props.CornerRadius, .5) * Math.min(w, h) : 0;
   Object.assign(el.style, { borderRadius: radius + "px", zIndex: p.ZIndex ?? 1, isolation: "isolate" });
   if (p.Rotation) el.style.transform = `rotate(${p.Rotation}deg)`;
+  const shadows = all(node, "UIShadow").filter(s => s.props.Mode !== "Text").sort((a, b) => (a.props.ZIndex ?? -1) - (b.props.ZIndex ?? -1));
+  shadows.filter(s => !s.props.Inset).forEach(s => drawShadow(el, s, w, h, radius));
   const clear = p.BackgroundTransparency ?? 0, base = p.BackgroundColor3 ?? "#a3a2a5", fade = find(node, "UIGradient");
   if (clear < 1) {
     const back = div(el); Object.assign(back.style, { inset: 0, borderRadius: "inherit", opacity: 1 - clear, background: fade ? gradient(fade, base) : base });
   }
   all(node, "UIStroke").filter(s => !("Text" in p) || s.props.ApplyStrokeMode === "Border")
     .sort((a, b) => (a.props.ZIndex ?? 1) - (b.props.ZIndex ?? 1)).forEach(s => drawStroke(el, s, w, h, radius));
+  shadows.filter(s => s.props.Inset).forEach(s => drawShadow(el, s, w, h, radius));
   const pad = find(node, "UIPadding")?.props ?? {}, left = (pad.PaddingLeft ?? 0) * w, top = (pad.PaddingTop ?? 0) * h;
   const area = { w: w - left - (pad.PaddingRight ?? 0) * w, h: h - top - (pad.PaddingBottom ?? 0) * h };
   if (/^Image/.test(node.class)) drawImage(el, node, w, h, view);
-  if ("Text" in p) drawText(el, node, area, { x: left, y: top });
+  if ("Text" in p) drawText(el, node, area, { x: left, y: top, w, h });
   const inner = div(el, "view"), { kids, reach } = arrange(node, area);
   if (node.class === "ScrollingFrame") {
     const down = p.ScrollingDirection !== "X";
