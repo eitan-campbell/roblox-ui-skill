@@ -1,7 +1,7 @@
 ---
 summary: Drop shadows, outer glow, inner glow, text glow and screen vignettes. Use for depth, highlights and mood.
-status: draft
-verified:
+status: ready
+verified: 2026-12-26
 ---
 
 # UIShadow
@@ -20,10 +20,10 @@ verified:
 
 **What to set**
 
-- `BlurRadius`: Scale, blur pixels ÷ the object's shorter side. The soft edge reaches 1.5 times this far, so leave that much room around the object.
-- `Offset` and `Spread`: Scale, but X goes by width and Y by height. For an even glow on a 240 × 80 button, 4 pixels of `Spread` is `UDim2.fromScale(4 / 240, 4 / 80)`. With `Inset`, `Spread` grows inward.
+- `BlurRadius`: Scale, blur pixels ÷ the object's shorter side. With `Mode` `Text` it is still the box's shorter side, not the font size. The soft edge reaches up to 1.5 times this far. Leave that much room, because layouts ignore it and scrolling frames cut it off.
+- `Offset` and `Spread`: Scale, but X goes by width and Y by height. `Spread` is shared by both sides, so 4 pixels all around a 240 × 80 button is `UDim2.fromScale(8 / 240, 8 / 80)`. With `Inset` it grows inward.
 - `Color` and `Transparency`: the default is solid black, which is too strong for most shadows.
-- `ZIndex`: negative only, -1 by default. For several shadows on one object, give each its own. Lower is further back.
+- `ZIndex`: orders the shadows of one object, lower further back. Give each its own negative number. The default is -1.
 - `ShowBehindParent`: turn it off for a see-through object, or its shadow darkens it.
 - **Gradient:** put a `UIGradient` inside the `UIShadow`. It colors only the shadow. Set the shadow's `Color` to white so the gradient's colors stay true.
 
@@ -87,7 +87,7 @@ addShadow(button, -2, {
 -- Outer glow with a gradient
 local glow = addShadow(button, -3, {
 	Color = Color3.new(1, 1, 1),
-	Spread = UDim2.fromScale(4 / 240, 4 / 80),
+	Spread = UDim2.fromScale(8 / 240, 8 / 80), -- 4 px on each side
 	BlurRadius = UDim.new(28 / 80, 0),
 })
 local colors = Instance.new("UIGradient")
@@ -120,6 +120,8 @@ vignetteGui.Parent = StarterGui
 - The same `Spread` Scale on X and Y of an object that isn't square. The glow comes out uneven.
 - `Spread`, `Inset` or `ShowBehindParent` with `Mode` `Text`. They do nothing.
 - Uploaded shadow images, or stacks of see-through strokes. They don't follow the object when its size or corners change.
+- An `Outer` `UIStroke` over a thin shadow. The stroke covers it. Add twice the stroke's thickness to `Spread`.
+- Shadows on big grids of items. 100 took 200 draw calls. Draw the shadow into a shared image instead. See `sliced-images`.
 - Glow on everything. Save it for the one thing that should stand out.
 
 ## Docs

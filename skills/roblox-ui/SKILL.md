@@ -43,6 +43,7 @@ No entries yet.
 - sliced-images: One small image for panels, buttons and borders of any size. Use for custom borders, corner designs, big grids.
 - text: Sizing and styling text. Use for any label, button text, title or text box.
 - uiaspectratioconstraint: Stops UI from stretching. Use for nearly every separate piece: windows, buttons, icons, anything square or round.
+- uishadow: Drop shadows, outer glow, inner glow, text glow and screen vignettes. Use for depth, highlights and mood.
 - uistroke: Outlines for borders and text that scale with the UI. Use for any border, outline, layered outline or ring.
 
 ### `styles/<name>.md`
