@@ -14,6 +14,7 @@ An entry is one short Markdown file about one thing.
 | --- | --- | --- |
 | Something Roblox provides | `skills/roblox-ui/features/` | [`feature.md`](templates/feature.md) |
 | Something you build, like a button or shop | `skills/roblox-ui/elements/` | [`element.md`](templates/element.md) |
+| A look, like cartoony or medieval | `skills/roblox-ui/styles/` | [`style.md`](templates/style.md) |
 
 **On github.com**
 
@@ -41,7 +42,7 @@ Open the repo in your agent and tell it what to add. It will find its instructio
 | --- | --- |
 | `summary` | What it does and when to use it, in 120 characters or less. Agents choose entries by this line alone. |
 | `status` | `draft` keeps it out of the catalog. `ready` puts it in. |
-| `verified` | Date the example was last run in Roblox Studio, like `2026-01-31` |
+| `verified` | Date the example was last run in Roblox Studio, like `2026-01-31`. For a style, the date it was last tried in a preview. |
 
 Every entry of a kind has the same sections in the same order. Feature entries end with a link to their page on [create.roblox.com/docs](https://create.roblox.com/docs), or the line `No Roblox docs page yet.`
 

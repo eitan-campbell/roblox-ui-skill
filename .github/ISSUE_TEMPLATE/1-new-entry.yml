@@ -1,5 +1,5 @@
 name: Suggest an entry
-description: Ask for a UI element or Roblox feature to be added.
+description: Ask for a UI element, Roblox feature or style to be added.
 title: "[Entry] "
 labels: [enhancement]
 body:
@@ -10,6 +10,7 @@ body:
       options:
         - Element (something you build, like a button or shop)
         - Feature (something Roblox provides)
+        - Style (a look, like cartoony or medieval)
     validations:
       required: true
   - type: input

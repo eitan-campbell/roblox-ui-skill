@@ -19,6 +19,7 @@ SKILL_FILE = SKILL_DIR / "SKILL.md"
 KINDS = {
     "elements": ("element", ["Structure", "Rules", "Example", "Avoid"]),
     "features": ("feature", ["How to use it", "Example", "Avoid", "Docs"]),
+    "styles": ("style", ["Look", "Vars", "Shapes and borders", "Layout", "References", "Avoid"]),
 }
 SETTINGS = ["summary", "status", "verified"]
 ROBLOX_DOCS = "https://create.roblox.com/docs/"
